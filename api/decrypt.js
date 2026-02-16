@@ -49,6 +49,21 @@ export default async function handler(req, res) {
         });
     }
 
+    // const mediaUrl = decryptMediaUrl(encrypted_media_url);
+
+    // if (!mediaUrl) {
+    //     return res.status(400).json({
+    //         error: "Decryption failed"
+    //     });
+    // }
+
+    // return res.json({
+    //     success: true,
+    //     media_url:
+    //         quality === "160"
+    //             ? mediaUrl.replace("_320.mp4", "_160.mp4")
+    //             : mediaUrl
+    // });
     const mediaUrl = decryptMediaUrl(encrypted_media_url);
 
     if (!mediaUrl) {
@@ -57,11 +72,23 @@ export default async function handler(req, res) {
         });
     }
 
+    let finalUrl = mediaUrl;
+
+    // Normalize to 320 first
+    finalUrl = finalUrl.replace("_96.mp4", "_320.mp4")
+                   .replace("_160.mp4", "_320.mp4");
+
+    // Apply requested quality
+    if (quality === "160") {
+        finalUrl = finalUrl.replace("_320.mp4", "_160.mp4");
+    }
+
+    if (quality === "96") {
+        finalUrl = finalUrl.replace("_320.mp4", "_96.mp4");
+    }
+
     return res.json({
         success: true,
-        media_url:
-            quality === "160"
-                ? mediaUrl.replace("_320.mp4", "_160.mp4")
-                : mediaUrl
+        media_url: finalUrl
     });
 }
